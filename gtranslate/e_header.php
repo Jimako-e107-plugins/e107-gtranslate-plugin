@@ -170,8 +170,16 @@ if (deftrue('USER_AREA'))
  
 	$settings = json_encode($gt_settings);
  
+	// FIX: trailing semicolon is mandatory. e107::js('inline', ...) appends this
+	// snippet to a SHARED inline <script> block. Without the ';', any following
+	// statement that starts with '(' (e.g. another plugin's (function(){...})() IIFE)
+	// is parsed as a call on this object literal:
+	//     window.gtranslateSettings = {...}(function(){...})()
+	// which throws "TypeError: {...} is not a function" and aborts the entire
+	// script block - breaking gtranslateSettings AND every script after it
+	// (e.g. the mavex_stats beacon never fires).
 	$inline = " 
-	  window.gtranslateSettings = " . $settings;
+	  window.gtranslateSettings = " . $settings . ";";
 
 	e107::js('inline', $inline);
 
